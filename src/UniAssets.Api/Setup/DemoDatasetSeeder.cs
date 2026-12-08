@@ -106,8 +106,8 @@ public static class DemoDatasetSeeder
             Id = g.Id,
             UserId = g.UserId,
             RoleCode = g.RoleCode,
-            UnitId = g.UnitId,
-            Scope = Enum.Parse<ScopeType>(g.Scope, ignoreCase: true)
+            UnitId = g.RoleCode == "inventory" ? null : g.UnitId,
+            Scope = g.RoleCode == "inventory" ? ScopeType.All : Enum.Parse<ScopeType>(g.Scope, ignoreCase: true)
         }));
         await db.SaveChangesAsync();
 
@@ -122,6 +122,22 @@ public static class DemoDatasetSeeder
 
         db.ChangeTracker.Clear();
         db.ChangeTracker.AutoDetectChangesEnabled = false;
+
+        // Normalize the archived demo dataset to the current centralized workflow.
+        // This runs only for a fresh database; the existing-data guard above never reseeds a used database.
+        var inventoryPeople = dataset.RoleGrants.Where(g => g.RoleCode == "inventory").Select(g => g.UserId).Distinct().ToArray();
+        foreach (var inventory in dataset.Inventories)
+        {
+            inventory.OrganizingUnitId = "P_THIETBI";
+            inventory.RoomIds = [inventory.RoomId];
+            inventory.AssignedUserIds = inventory.Status == "open" ? inventoryPeople : [];
+            inventory.Review = new() { Stage = inventory.Status == "finalized" ? "legacy" : "school_pending" };
+        }
+        var inventoryRooms = dataset.Inventories.ToDictionary(x => x.Id, x => x.RoomId);
+        foreach (var item in dataset.InventoryItems)
+            if (inventoryRooms.TryGetValue(item.InventoryId, out var expectedRoom)) item.ExpectedRoomId = expectedRoom;
+        foreach (var ticket in dataset.RepairTickets)
+            ticket.Review = new() { Stage = ticket.Status == "new" ? "school_pending" : "legacy" };
 
         // 4. Bulk operational records
         await InsertBatchesAsync(db, db.Assets, dataset.Assets, 500);

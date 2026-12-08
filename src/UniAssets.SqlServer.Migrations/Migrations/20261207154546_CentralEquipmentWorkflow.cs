@@ -95,6 +95,9 @@ namespace UniAssets.SqlServer.Migrations.Migrations
 
             // Preserve using units, room locations, documents and history. Only add the central custodian.
             migrationBuilder.Sql("""
+                IF NOT EXISTS (SELECT 1 FROM Units WHERE Id=N'TRUONG')
+                    INSERT INTO Units (Id,Name,Type,ParentId,Version)
+                    VALUES (N'TRUONG',N'Trường đại học',N'school',NULL,NEWID());
                 IF NOT EXISTS (SELECT 1 FROM Units WHERE Id=N'P_THIETBI')
                     INSERT INTO Units (Id,Name,Type,ParentId,Version)
                     VALUES (N'P_THIETBI',N'Phòng Thiết bị',N'office',N'TRUONG',NEWID());

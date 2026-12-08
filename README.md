@@ -2,6 +2,39 @@
 
 Ứng dụng quản lý vòng đời tài sản, cơ cấu đơn vị/phòng học, bàn giao luân chuyển, sửa chữa, kiểm kê, thanh lý và báo cáo dành cho trường đại học.
 
+## Tải về và chạy local để xem dự án
+
+Mỗi người có thể clone repository và chạy trên máy Windows của mình, không cần hosting, Azure hoặc tên miền. Cần cài **.NET SDK 10.0.403**, **Node.js 24 từ phiên bản 24.15 trở lên** (kèm npm 11), và **SQL Server Express LocalDB**. LocalDB thường có trong bộ cài Visual Studio với thành phần SQL Server Data Tools/LocalDB.
+
+```powershell
+git clone https://github.com/huynq123123-code/Website-quan-ly-co-so-vat-chat.git
+cd Website-quan-ly-co-so-vat-chat
+powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -Demo
+```
+
+Hoặc mở **`start-local.cmd`** trong thư mục gốc dự án. Script khôi phục thư viện, build backend, tạo database demo **`UniAssets_Local`**, khởi động API và giao diện. Lần đầu cần Internet để tải thư viện; sau đó dữ liệu được đọc và lưu trực tiếp trong SQL Server trên máy người chạy.
+
+Mở **http://127.0.0.1:4200/**. Tài khoản demo mới:
+
+| Vai trò | Email |
+|---|---|
+| Quản trị viên | `admin.demo@uniassets.local` |
+| Trưởng Phòng Thiết bị | `quanly.demo@uniassets.local` |
+| Nhân viên kiểm kê | `kiemke.demo@uniassets.local` |
+| Kỹ thuật viên | `kythuat.demo@uniassets.local` |
+| Cán bộ bộ môn | `bomon.demo@uniassets.local` |
+| Giảng viên | `giangvien.demo@uniassets.local` |
+
+Mật khẩu chung của **database demo mới**: `UniAssets@2026`. Đây không phải mật khẩu tài khoản đang dùng trong database riêng của tác giả. Chạy lại script không nạp đè dữ liệu khi database đã có tài khoản hoặc thiết bị.
+
+Nếu đã có database, chọn tên cụ thể, ví dụ:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -DatabaseName UniAssets_Run_20261206
+```
+
+Script có tham số `-DotnetPath` và `-NodePath` nếu runtime không nằm trong PATH. Log nằm ở `.local/local-run/`. Các tiến trình chỉ chạy khi máy được bật; địa chỉ `127.0.0.1` thuộc riêng từng máy. Để nhà tuyển dụng xem dự án, chia sẻ link GitHub kèm hướng dẫn này.
+
 ## Luồng nghiệp vụ hiện tại
 
 - **Phòng Thiết bị** quản lý hồ sơ thiết bị toàn trường. Đơn vị sử dụng, phòng đặt thiết bị và đầu mối quản lý được lưu riêng.
@@ -130,10 +163,10 @@ Tất cả tài khoản mẫu dùng chung mật khẩu mặc định: **`UniAsse
 | Vai trò | Email đăng nhập | Phạm vi phân quyền |
 |---|---|---|
 | Quản trị hệ thống | `admin.demo@uniassets.local` | Toàn trường (`All`) |
-| Quản lý tài sản | `quanly.demo@uniassets.local` | Toàn trường (`All`) |
+| Trưởng Phòng Thiết bị | `quanly.demo@uniassets.local` | Toàn trường (`All`) |
 | Trưởng khoa | `truongkhoa.demo@uniassets.local` | Khoa CNTT & các bộ môn trực thuộc (`Subtree`) |
 | Cán bộ bộ môn | `bomon.demo@uniassets.local` | Bộ môn Hệ thống thông tin (`Subtree`) |
-| Nhân viên kiểm kê | `kiemke.demo@uniassets.local` | Khoa CNTT & các bộ môn trực thuộc (`Subtree`) |
+| Nhân viên kiểm kê | `kiemke.demo@uniassets.local` | Toàn trường (`All`); chỉ ghi nhận đợt được phân công |
 | Kỹ thuật viên | `kythuat.demo@uniassets.local` | Các khoa chuyên môn & Phòng CNTT |
 | Giảng viên | `giangvien.demo@uniassets.local` | Bộ môn Hệ thống thông tin (`Self`) |
 
